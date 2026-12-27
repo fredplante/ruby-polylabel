@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-## [0.1.1]
+## [0.1.1] - 2026-12-27
 
 - Fix wrong results (position and distance) when polygon coordinates are integers
 - Raise an `ArgumentError` when the polygon or its outer ring is empty
