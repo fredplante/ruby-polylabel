@@ -78,6 +78,16 @@ class PolylabelTest < Minitest::Test
     assert_in_delta(0.045, result[:distance], 1e-9)
   end
 
+  # The centroid and the center of the bounding box are both outside this polygon
+  def test_small_concave_polygons_with_the_default_precision
+    u_shape = [[[2, 48], [2.3, 48], [2.3, 48.1], [2.2, 48.1], [2.2, 48.02], [2.1, 48.02], [2.1, 48.1], [2, 48.1]]]
+
+    result = Polylabel.compute(u_shape)
+
+    assert_in_delta(0.05, result[:distance], 1e-9)
+    assert_in_delta(signed_distance(u_shape, result), result[:distance], 1e-9)
+  end
+
   def test_never_returns_a_point_outside_the_polygon
     c_shape = [[[0, 0], [100, 0], [100, 10], [10, 10], [10, 90], [100, 90], [100, 100], [0, 100]]]
 
@@ -106,6 +116,39 @@ class PolylabelTest < Minitest::Test
     end
   end
 
+  def test_result_is_within_precision_of_the_best_distance
+    random = Random.new(42)
+
+    40.times do
+      polygon = [random_ring(random, 0, 0, 100, 40), random_ring(random, 20, 10, 25, 10)]
+      best = Polylabel.compute(polygon, 0.01)[:distance]
+
+      [2, 10, 30].each do |precision|
+        assert_operator(best - Polylabel.compute(polygon, precision)[:distance], :<=, precision)
+      end
+    end
+  end
+
+  # Points share many coordinates, to cover queries aligned with vertices, edges and block boundaries
+  def test_outline_distance
+    random = Random.new(42)
+    grid_point = -> { [random.rand(0..24) / 8.0, random.rand(0..24) / 8.0] }
+
+    [3, 33, 80].each do |size|
+      5.times do
+        polygon = [Array.new(size) { grid_point.call }]
+        outline = Polylabel.const_get(:Outline).new(polygon)
+
+        100.times do
+          x, y = grid_point.call
+          distance, = outline.distance(x, y, -Float::INFINITY, nil)
+
+          assert_in_delta(signed_distance(polygon, { x: x, y: y }), distance, 1e-9)
+        end
+      end
+    end
+  end
+
   def test_accepts_rings_that_are_not_arrays
     ring = Struct.new(:a, :b, :c, :d).new([0, 0], [7, 1], [6, 6], [1, 5])
 
@@ -118,6 +161,20 @@ class PolylabelTest < Minitest::Test
     Polylabel.compute(polygon)
 
     assert_equal("[[[0, 0], [3, 0], [3, 3], [0, 3], [0, 0]]]", polygon.inspect)
+  end
+
+  def test_raises_on_coordinates_that_are_not_finite
+    [Float::INFINITY, -Float::INFINITY, Float::NAN].each do |value|
+      [[[[value, 0], [10, 0], [10, 10]]], [[[0, value], [10, 0], [10, 10]]]].each do |polygon|
+        assert_raises(ArgumentError) { Timeout.timeout(5) { Polylabel.compute(polygon) } }
+      end
+    end
+  end
+
+  def test_raises_on_invalid_precisions
+    [-1, -0.5, Float::NAN].each do |precision|
+      assert_raises(ArgumentError) { Timeout.timeout(5) { Polylabel.compute([[[0, 0], [9, 0], [9, 9]]], precision) } }
+    end
   end
 
   def test_raises_on_empty_polygons

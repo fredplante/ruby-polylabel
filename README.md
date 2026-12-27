@@ -41,7 +41,7 @@ Polylabel.compute(polygon, 0.0001)
 
 Smaller values take longer to compute, above all on long and thin polygons.
 
-The results are the same as those of polylabel 2.1.0, with one exception. When the polygon is thinner than `precision`, the original returns a point with a distance of 0. This gem returns the centroid or the center of the bounding box if one of them is inside the polygon.
+The results are equivalent to those of polylabel 2.1.0, but not always identical. When several points are about equally good, a different one may be returned. When the polygon is thinner than `precision`, the original returns a point with a distance of 0, while this gem still looks for a better one.
 
 ## Supported Ruby versions
 

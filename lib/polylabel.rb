@@ -7,13 +7,16 @@ require "pqueue"
 
 module Polylabel
   SQRT2 = Math.sqrt(2)
-  private_constant :SQRT2
+  MAX_THIN_CELLS = 1000
+  private_constant :SQRT2, :MAX_THIN_CELLS
 
   def self.compute(polygon, precision = 1.0)
     # work on floats only: dividing integers would truncate and give wrong results
     rings = polygon.map { |ring| ring.map { |p| [Float(p[0]), Float(p[1])] } }
 
     raise ArgumentError, "polygon must have a non-empty outer ring" if rings.empty? || rings[0].empty?
+    raise ArgumentError, "coordinates must be finite numbers" unless rings.flatten.all?(&:finite?)
+    raise ArgumentError, "precision must be zero or more" unless precision >= 0
 
     # find the bounding box of the outer ring
     min_x, max_x = rings[0].map(&:first).minmax
@@ -37,9 +40,10 @@ module Polylabel
     bbox_cell = build_cell(outline, min_x + width / 2, min_y + height / 2, 0.0)
     best_cell = bbox_cell if bbox_cell.d > best_cell.d
 
-    # The polygon is thinner than the precision, so no point can beat the guesses by more than that.
-    # Unlike the original, which returns a vertex here, keep the best guess: it is usually better.
-    return to_result(best_cell) if cell_size <= precision
+    # When the polygon is thinner than the precision, no point can beat the guesses by more than that.
+    # The original returns a vertex here. Checking the initial cells usually gives a better point, so
+    # only stop now if there are too many of them.
+    return to_result(best_cell) if cell_size <= precision && [width, height].max > MAX_THIN_CELLS * cell_size
 
     # a priority queue of cells in order of their "potential" (max distance to polygon)
     cell_queue = PQueue.new { |a, b| a.max > b.max }
