@@ -11,7 +11,7 @@ Gem::Specification.new do |spec|
   spec.summary = "A ruby port of Mapbox's polylabel algorithm"
   spec.homepage = "https://github.com/fredplante/ruby-polylabel"
   spec.license = "MIT"
-  spec.required_ruby_version = ">= 2.6.0"
+  spec.required_ruby_version = ">= 3.3"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = "https://github.com/fredplante/ruby-polylabel"
@@ -28,5 +28,5 @@ Gem::Specification.new do |spec|
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "pqueue", "~> 2.1.0"
+  spec.add_dependency "pqueue", "~> 2.1"
 end
