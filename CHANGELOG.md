@@ -1,5 +1,15 @@
 ## [Unreleased]
 
+## [0.2.0]
+
+Port the improvements of polylabel 2.1.0. Results can differ slightly from 0.1.1, within `precision`.
+
+- Compute results much faster, especially on polygons with many points
+- Fix extremely long computations on polygons much thinner than `precision`
+- Never return a point outside the polygon, which could happen with a coarse `precision`
+- `distance` is now always a float
+- Remove `Polylabel.get_centroid_cell` and make `Polylabel::Cell` private. Neither was documented.
+
 ## [0.1.1] - 2026-12-27
 
 - Fix wrong results (position and distance) when polygon coordinates are integers

@@ -2,6 +2,7 @@
 
 require "test_helper"
 require "json"
+require "timeout"
 
 class PolylabelTest < Minitest::Test
   def test_short
@@ -58,6 +59,53 @@ class PolylabelTest < Minitest::Test
     end
   end
 
+  # The bounding box corner (0, 0) is not part of this polygon
+  def test_returns_a_vertex_of_polygons_without_area
+    assert_equal({ x: 1.0, y: 5.0, distance: 0.0 }, Polylabel.compute([[[3, 5], [1, 5], [2, 5]]]))
+  end
+
+  def test_polygons_much_thinner_than_the_precision
+    result = Timeout.timeout(5) { Polylabel.compute([[[0, 0], [1_000_000, 0], [1_000_000, 0.01], [0, 0.01]]]) }
+
+    assert_in_delta(500_000, result[:x], 1e-6)
+    assert_in_delta(0.005, result[:y], 1e-9)
+    assert_in_delta(0.005, result[:distance], 1e-9)
+  end
+
+  def test_small_polygons_with_the_default_precision
+    result = Polylabel.compute([[[2.25, 48.81], [2.42, 48.81], [2.41, 48.90], [2.27, 48.90]]])
+
+    assert_in_delta(0.045, result[:distance], 1e-9)
+  end
+
+  def test_never_returns_a_point_outside_the_polygon
+    c_shape = [[[0, 0], [100, 0], [100, 10], [10, 10], [10, 90], [100, 90], [100, 100], [0, 100]]]
+
+    [1, 10, 50, 100, 200].each do |precision|
+      result = Polylabel.compute(c_shape, precision)
+
+      assert_operator(result[:distance], :>=, 0, "precision #{precision}")
+      assert_in_delta(signed_distance(c_shape, result), result[:distance], 1e-9)
+    end
+  end
+
+  # Rings have more points than Outline::BLOCK_SIZE, to check that skipping blocks is harmless
+  def test_distance_is_exact_on_large_polygons_with_holes
+    random = Random.new(42)
+
+    20.times do
+      polygon = [
+        random_ring(random, 0, 0, 100, 150),
+        random_ring(random, 40, 0, 15, 70),
+        random_ring(random, -30, 30, 15, 10)
+      ]
+      result = Polylabel.compute(polygon, 0.5)
+
+      assert_operator(result[:distance], :>, 0)
+      assert_in_delta(signed_distance(polygon, result), result[:distance], 1e-9)
+    end
+  end
+
   def test_accepts_rings_that_are_not_arrays
     ring = Struct.new(:a, :b, :c, :d).new([0, 0], [7, 1], [6, 6], [1, 5])
 
@@ -89,5 +137,35 @@ class PolylabelTest < Minitest::Test
     assert_equal(0, result[:x])
     assert_equal(0, result[:y])
     assert_equal(0, result[:distance])
+  end
+
+  private
+
+  def random_ring(random, center_x, center_y, radius, size)
+    Array.new(size) do |i|
+      angle = 2 * Math::PI * i / size
+      r = radius * random.rand(0.6..1.0)
+      [center_x + r * Math.cos(angle), center_y + r * Math.sin(angle)]
+    end
+  end
+
+  # Straightforward version of the distance computation, to compare results with
+  def signed_distance(polygon, point)
+    x = point[:x]
+    y = point[:y]
+    edges = polygon.flat_map { |ring| ring.zip(ring.rotate) }
+
+    crossings = edges.count do |(ax, ay), (bx, by)|
+      (ay > y) != (by > y) && x < (bx - ax) * (y - ay) / (by - ay).to_f + ax
+    end
+    distance = edges.map do |(ax, ay), (bx, by)|
+      dx = bx - ax
+      dy = by - ay
+      length_sq = dx * dx + dy * dy
+      t = length_sq.zero? ? 0 : (((x - ax) * dx + (y - ay) * dy) / length_sq.to_f).clamp(0, 1)
+      Math.hypot(x - ax - t * dx, y - ay - t * dy)
+    end.min
+
+    crossings.odd? ? distance : -distance
   end
 end

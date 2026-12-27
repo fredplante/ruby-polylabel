@@ -28,16 +28,20 @@ Or install it yourself as:
 ```ruby
 require "polylabel"
 
-Polylabel.compute([[[0, 0], [1, 0], [2, 0], [0, 0]]]) # => {:x=>0.0, :y=>0.0, :distance=>0}
+Polylabel.compute([[[0, 0], [1, 0], [2, 0], [0, 0]]]) # => {:x=>0.0, :y=>0.0, :distance=>0.0}
 
 Polylabel.compute([[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]]) # => {:x=>0.5, :y=>0.5, :distance=>0.5}
 ```
 
-`compute` takes an optional second argument, `precision` (default `1.0`), in the same unit as the coordinates. Pass a smaller value for small polygons, such as ones in degrees:
+`compute` takes an optional second argument, `precision` (default `1.0`), in the same unit as the coordinates. The returned distance is at most `precision` below the best possible one. Pass a smaller value for small polygons, such as ones in degrees:
 
 ```ruby
 Polylabel.compute(polygon, 0.0001)
 ```
+
+Smaller values take longer to compute, above all on long and thin polygons.
+
+The results are the same as those of polylabel 2.1.0, with one exception. When the polygon is thinner than `precision`, the original returns a point with a distance of 0. This gem returns the centroid or the center of the bounding box if one of them is inside the polygon.
 
 ## Supported Ruby versions
 
