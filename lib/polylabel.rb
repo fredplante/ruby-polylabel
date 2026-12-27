@@ -6,6 +6,11 @@ require "pqueue"
 
 module Polylabel
   def self.compute(polygon, precision = 1.0)
+    raise ArgumentError, "polygon must have a non-empty outer ring" if polygon.empty? || polygon[0].empty?
+
+    # work on floats only: dividing integers would truncate and give wrong results
+    polygon = polygon.map { |ring| ring.map { |p| [Float(p[0]), Float(p[1])] } }
+
     # find the bounding box of the outer ring
     first_item = polygon[0][0]
 
