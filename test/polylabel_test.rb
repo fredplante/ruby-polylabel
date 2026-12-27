@@ -58,6 +58,12 @@ class PolylabelTest < Minitest::Test
     end
   end
 
+  def test_accepts_rings_that_are_not_arrays
+    ring = Struct.new(:a, :b, :c, :d).new([0, 0], [7, 1], [6, 6], [1, 5])
+
+    assert_equal(Polylabel.compute([ring.to_a], 0.1), Polylabel.compute([ring], 0.1))
+  end
+
   def test_does_not_modify_its_input
     polygon = [[[0, 0], [3, 0], [3, 3], [0, 3], [0, 0]]]
 

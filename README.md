@@ -59,4 +59,4 @@ Bug reports and pull requests are welcome on GitHub at https://github.com/fredpl
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT). It is a port of Mapbox's polylabel, which is released under the ISC License; see [LICENSE.txt](LICENSE.txt) for both notices.
+The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT). It is a port of Mapbox's polylabel, which is released under the ISC License; see [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).
