@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-## [0.2.0]
+## [0.2.0] - 2026-12-27
 
 Port the improvements of polylabel 2.1.0. Results can differ slightly from 0.1.1, within `precision`.
 
@@ -8,6 +8,7 @@ Port the improvements of polylabel 2.1.0. Results can differ slightly from 0.1.1
 - Compute results much faster, especially on polygons with many points
 - Fix extremely long computations on polygons much thinner than `precision`
 - Never return a point outside the polygon, which could happen with a coarse `precision`
+- Allow pqueue 2.2 and any later 2.x version
 - Raise an `ArgumentError` when a coordinate is not finite, or when `precision` is negative
 - `distance` is now always a float
 - Remove `Polylabel.get_centroid_cell` and make `Polylabel::Cell` private. Neither was documented.
