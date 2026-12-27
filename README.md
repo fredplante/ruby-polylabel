@@ -47,7 +47,7 @@ The results are the same as those of polylabel 2.1.0, with one exception. When t
 
 The supported versions are the ones [maintained by the Ruby core team](https://www.ruby-lang.org/en/downloads/branches/), currently 3.3, 3.4, 4.0 and 4.1.
 
-The gem can still be installed on Ruby 2.6 and later. CI also runs on 2.6 to keep that true, but end-of-life versions are supported on a best-effort basis only.
+On Ruby 2.6 to 3.2, Bundler installs version 0.1.1, the last one to support them.
 
 Raising the minimum Ruby version is never done in a patch release, and is always noted in the [changelog](CHANGELOG.md).
 

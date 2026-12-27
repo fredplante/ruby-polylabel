@@ -4,6 +4,7 @@
 
 Port the improvements of polylabel 2.1.0. Results can differ slightly from 0.1.1, within `precision`.
 
+- Require Ruby 3.3 or later. Version 0.1.1 remains available for older versions.
 - Compute results much faster, especially on polygons with many points
 - Fix extremely long computations on polygons much thinner than `precision`
 - Never return a point outside the polygon, which could happen with a coarse `precision`
