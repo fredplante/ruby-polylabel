@@ -1,5 +1,6 @@
 # Ruby-Polylabel
 
+[![Gem Version](https://img.shields.io/gem/v/ruby-polylabel.svg?style=flat)](https://rubygems.org/gems/ruby-polylabel)
 [![CI](https://github.com/fredplante/ruby-polylabel/actions/workflows/ci.yml/badge.svg)](https://github.com/fredplante/ruby-polylabel/actions/workflows/ci.yml)
 
 This is a ruby port of Mapbox's polylabel algorithm.
